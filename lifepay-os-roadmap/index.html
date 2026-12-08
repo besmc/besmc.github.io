@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Роадмап Lifepay OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+--bg: #f6f7f9; --panel: #ffffff; --fg: #16181d; --muted: #646b78; --line: #e3e6eb; --soft: #eef0f4;
+--accent: #1f5eff; --ok: #12a150; --warn: #d98a00; --bad: #d93a3a; --queue: #9aa3b2;
+--weekend: #f1f2f5; --holiday: #fdeeee;
+--sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+--mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+--r: 12px; --day: 28px; --label: 190px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+--bg: #0f1115; --panel: #171a20; --fg: #e8eaee; --muted: #959cab; --line: #2a2f38; --soft: #1e222a;
+--accent: #6d95ff; --ok: #3ccf7c; --warn: #f0b13c; --bad: #ff6b6b; --queue: #6c7484;
+--weekend: #14171c; --holiday: #2a1a1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+--bg: #0f1115; --panel: #171a20; --fg: #e8eaee; --muted: #959cab; --line: #2a2f38; --soft: #1e222a;
+--accent: #6d95ff; --ok: #3ccf7c; --warn: #f0b13c; --bad: #ff6b6b; --queue: #6c7484;
+--weekend: #14171c; --holiday: #2a1a1c; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 56px;
+padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+display: flex; flex-direction: column; gap: 28px; }
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.1; font-weight: 700; text-wrap: balance; }
+.lede { margin: 8px 0 0; color: var(--muted); max-width: 62ch; }
+.stamp { font: 12px/1.4 var(--mono); color: var(--muted); text-align: right; }
+.stamp b { color: var(--fg); font-weight: 500; }
+.tabs { display: flex; gap: 4px; background: var(--soft); padding: 4px; border-radius: 999px; width: fit-content; max-width: 100%; overflow-x: auto; }
+.tab { font: 600 14px var(--sans); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.tab:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.kpi span { display: block; font-size: 12px; color: var(--muted); }
+.kpi b { display: block; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.kpi small { color: var(--muted); font-size: 12px; }
+.ladder { display: flex; flex-direction: column; gap: 10px; }
+.track { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.track.is-open { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.track-btn { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; }
+.track-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rank { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 700 18px var(--mono); background: var(--soft); }
+.track[data-state="done"] .rank { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.track[data-state="work"] .rank { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.track[data-state="blocked"] .rank { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.t-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.t-title { font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.t-note { color: var(--muted); font-size: 13.5px; }
+.t-bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; max-width: 420px; margin-top: 4px; }
+.t-bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; transition: width .5s ease; }
+.t-side { text-align: right; font: 12px/1.4 var(--mono); color: var(--muted); white-space: nowrap; }
+.t-side b { display: block; font: 700 18px var(--sans); color: var(--fg); font-variant-numeric: tabular-nums; }
+.pill { font: 600 11.5px var(--sans); padding: 2px 9px; border-radius: 999px; white-space: nowrap; letter-spacing: .01em; }
+.pill.done { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.pill.work { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.pill.queue { background: var(--soft); color: var(--muted); }
+.pill.blocked { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.t-body { border-top: 1px solid var(--line); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; }
+.part { font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; display: inline-flex; gap: 6px; align-items: center; }
+.part::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--queue); }
+.part.done::before { background: var(--ok); }
+.part.work::before { background: var(--accent); }
+.tasks { display: flex; flex-direction: column; }
+.task { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+.task:last-child { border-bottom: 0; }
+.task a.id { font: 12px var(--mono); color: var(--muted); text-decoration: none; }
+.task a.id:hover { color: var(--accent); text-decoration: underline; }
+.task.done .tt { color: var(--muted); text-decoration: line-through; }
+.st { font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--queue); }
+.st.completed::before { background: var(--ok); border-color: var(--ok); }
+.st.started::before { background: var(--accent); border-color: var(--accent); }
+.st.backlog::before, .st.unstarted::before { border-style: dashed; }
+.empty { color: var(--muted); font-size: 13px; margin: 0; }
+.board-head { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 14px; height: 8px; border-radius: 3px; display: inline-block; }
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow-x: auto; position: relative; }
+.grid { display: grid; position: relative; min-width: max-content; }
+.cell { height: 44px; border-bottom: 1px solid var(--line); border-right: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.cell.we { background: var(--weekend); }
+.cell.hol { background: var(--holiday); }
+.cell.sel { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.hd { height: 64px; border-bottom: 1px solid var(--line); font: 11px/1.2 var(--mono); color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; cursor: pointer; user-select: none; }
+.hd b { font: 600 13px var(--sans); color: var(--fg); }
+.hd.we b { color: var(--muted); }
+.hd.today b { background: var(--accent); color: #fff; border-radius: 6px; padding: 0 5px; }
+.hd.sel { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.hd .mo { position: absolute; top: 6px; left: 4px; white-space: nowrap; z-index: 1; font: 600 11px var(--sans); color: var(--fg); text-transform: capitalize; }
+.lab { position: sticky; left: 0; z-index: 3; background: var(--panel); height: 44px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab .n { font: 600 11px var(--mono); color: var(--muted); }
+.lab.corner { height: 64px; font-weight: 400; color: var(--muted); font-size: 12px; }
+.bar { position: absolute; height: 22px; border-radius: 6px; z-index: 2; display: flex; align-items: center; padding: 0 8px; font: 600 11.5px var(--sans); color: #fff; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.bar.done { background: var(--ok); }
+.bar.work { background: var(--accent); }
+.bar.open { background: linear-gradient(90deg, var(--accent) 60%, color-mix(in srgb, var(--accent) 0%, transparent)); }
+.bar.queue { background: repeating-linear-gradient(135deg, var(--soft) 0 6px, transparent 6px 12px); color: var(--muted); border: 1px dashed var(--queue); }
+.bar.blocked { background: var(--bad); }
+.ev { position: absolute; width: 10px; height: 10px; border-radius: 50%; z-index: 4; transform: translate(-50%, -50%); cursor: pointer; border: 2px solid var(--panel); }
+.ev.closed { background: var(--ok); }
+.ev.started { background: var(--accent); }
+.ev.due { background: var(--warn); border-radius: 2px; transform: translate(-50%, -50%) rotate(45deg); }
+.now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); z-index: 1; opacity: .55; pointer-events: none; }
+.tip { position: fixed; z-index: 50; max-width: 300px; background: var(--fg); color: var(--bg); font-size: 12.5px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; pointer-events: none; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.day { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.day h3 { margin: 0; font-size: 16px; }
+.day ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.day .muted { color: var(--muted); }
+.others { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.other { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.other h4 { margin: 0; font-size: 14px; }
+.other p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.search { font: 14px var(--sans); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; width: min(320px, 100%); }
+footer { color: var(--muted); font-size: 12.5px; max-width: 70ch; }
+@media (max-width: 640px) {
+.track-btn { grid-template-columns: 36px 1fr; }
+.rank { width: 36px; height: 36px; font-size: 15px; }
+.t-side { grid-column: 2; text-align: left; }
+.t-side b { display: inline; margin-right: 6px; }
+:root { --label: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .t-bar i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<p class="eyebrow">Lifepay OS · RU-сборка</p>
+<h1>Роадмап разработки</h1>
+<p class="lede">Ключевые задачи в порядке приоритета и план по дням. Статусы задач берутся из Linear и обновляются автоматически.</p>
+</div>
+<div class="stamp">Данные Linear на<br><b id="stamp">—</b></div>
+</header>
+<section class="kpis" id="kpis"></section>
+<div class="tabs" role="tablist" aria-label="Разделы">
+<button class="tab" role="tab" id="tab-focus" aria-selected="true" aria-controls="view-focus">Фокус</button>
+<button class="tab" role="tab" id="tab-days" aria-selected="false" aria-controls="view-days">По дням</button>
+<button class="tab" role="tab" id="tab-other" aria-selected="false" aria-controls="view-other">Вне фокуса</button>
+</div>
+<section id="view-focus" role="tabpanel" aria-labelledby="tab-focus">
+<div class="ladder" id="ladder"></div>
+</section>
+<section id="view-days" role="tabpanel" aria-labelledby="tab-days" hidden>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="board-head">
+<div class="legend">
+<span><i class="sw" style="background:var(--ok)"></i>готово</span>
+<span><i class="sw" style="background:var(--accent)"></i>в работе</span>
+<span><i class="sw" style="border:1px dashed var(--queue)"></i>в очереди</span>
+<span><i class="sw" style="background:var(--holiday)"></i>праздники</span>
+<span>● задача закрыта · ○ начата · ◆ срок</span>
+</div>
+<div style="display:flex;gap:6px">
+<button class="tab" id="go-today" type="button">К сегодня</button>
+</div>
+</div>
+<div class="board" id="board"><div class="grid" id="grid"></div></div>
+<div class="day" id="day"></div>
+</div>
+</section>
+<section id="view-other" role="tabpanel" aria-labelledby="tab-other" hidden>
+<div style="display:flex;flex-direction:column;gap:12px">
+<input class="search" id="search" type="search" placeholder="Поиск по задачам" aria-label="Поиск по задачам">
+<div class="others" id="others"></div>
+</div>
+</section>
+<footer id="foot">Порядок приоритетов и комментарии задаёт руководитель продукта; задачи и их статусы приходят из Linear (команда RUS). Процент — доля закрытых задач трека, без учёта объёма. Нажмите на трек, полосу или день, чтобы увидеть подробности.</footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script id="roadmap-data" type="application/json">{"generatedAt":"2026-12-08T12:03:47+00:00","issues":[{"id":"RUS-123","title":"Add the legal entity with INN, KPP, OGRN and tax system in the Russia region","statusType":"started","project":"Configure the RU build: Russia region profile across all product surfaces","startedAt":"2026-11-30T09:22:37.633Z","priority":2},{"id":"RUS-194","title":"Pay by card or SBP on an LP Drive terminal from the Pay screen with live statuses","statusType":"triage","project":"Take card and SBP payments on bank terminals through LP Drive","priority":2},{"id":"RUS-157","title":"Print the full-settlement fiscal receipt before payment, and the refund receipt","statusType":"triage","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":1},{"id":"RUS-155","title":"Connect a fiscal registrar through a vendor driver layer: ATOL first, Shtrih-M next","statusType":"triage","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":1},{"id":"RUS-137","title":"Hide UAE sign-in and sections, use LIFE PAY legal links in the RU build","statusType":"backlog","project":"Sign in with Yandex ID or e-mail in the RU build, auth data kept in Russia","priority":2},{"id":"RUS-122","title":"Lock the RU build to Russia, rubles and the Russian language","statusType":"backlog","project":"Configure the RU build: Russia region profile across all product surfaces","priority":2},{"id":"RUS-202","title":"Fiscalize guest payments taken through a payment agent (QR, e-menu)","statusType":"backlog","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":4},{"id":"RUS-162","title":"Track opened bottles and report strong alcohol and wine sales to EGAIS","statusType":"triage","project":"EGAIS module: alcohol accounting for catering in the RU build","priority":2},{"id":"RUS-161","title":"Accept, partially accept or refuse inbound alcohol waybills","statusType":"triage","project":"EGAIS module: alcohol accounting for catering in the RU build","priority":2},{"id":"RUS-160","title":"Connect a location to EGAIS through its UTM","statusType":"triage","project":"EGAIS module: alcohol accounting for catering in the RU build","priority":2},{"id":"RUS-165","title":"Connect a keg once: report beer to EGAIS and Chestny Znak and sell draft by volume","statusType":"triage","project":"EGAIS module: alcohol accounting for catering in the RU build","priority":2},{"id":"RUS-175","title":"Scan and check marking codes at takeaway sale, online and offline, and write the result to the receipt","statusType":"triage","project":"TS PIoT module: marking code checks and marked goods in the RU build","priority":2},{"id":"RUS-174","title":"Connect a TS PIoT module to a register in the equipment module","statusType":"triage","project":"TS PIoT module: marking code checks and marked goods in the RU build","priority":2},{"id":"RUS-200","title":"Run self-hosted OpenPanel in Yandex Cloud and send RU build product events to it","statusType":"triage","project":"Self-hosted product analytics for the RU build (OpenPanel)","priority":4},{"id":"RUS-201","title":"Send product events of the RU build to OpenPanel from web and server","statusType":"duplicate","project":"Self-hosted product analytics for the RU build (OpenPanel)","priority":4},{"id":"RUS-173","title":"Work through Mercury outages and keep the gateway error share under the limit","statusType":"duplicate","project":"Mercury module: veterinary documents (VetIS) in the RU build","priority":3},{"id":"RUS-179","title":"Log marking checks and outages for three months","statusType":"duplicate","project":"TS PIoT module: marking code checks and marked goods in the RU build","priority":4},{"id":"RUS-169","title":"Connect a location to Mercury through Vetis.API","statusType":"triage","project":"Mercury module: veterinary documents (VetIS) in the RU build","priority":2},{"id":"RUS-170","title":"Show incoming veterinary documents and extinguish them when a delivery is accepted","statusType":"triage","project":"Mercury module: veterinary documents (VetIS) in the RU build","priority":2},{"id":"RUS-177","title":"Connect a keg to a tap and sell draft beer by volume in Chestny Znak","statusType":"duplicate","project":"TS PIoT module: marking code checks and marked goods in the RU build","priority":3},{"id":"RUS-150","title":"Accept organization and employee invitations with Yandex ID or e-mail and password","statusType":"duplicate","project":"Sign in with Yandex ID or e-mail in the RU build, auth data kept in Russia","priority":2},{"id":"RUS-149","title":"Sign up, sign in and accept invitations with Yandex ID or e-mail and password in the RU build","statusType":"triage","project":"Sign in with Yandex ID or e-mail in the RU build, auth data kept in Russia","priority":1},{"id":"RUS-199","title":"Suggest addresses from Yandex when an address is typed by hand in the RU build","statusType":"duplicate","project":"Venue search and address suggestions with Yandex Maps in the RU build","priority":3},{"id":"RUS-198","title":"Find the venue and suggest addresses with Yandex Maps in the RU build","statusType":"triage","project":"Venue search and address suggestions with Yandex Maps in the RU build","priority":2},{"id":"RUS-176","title":"Sell marked goods in the hall under the catering relief","statusType":"triage","project":"TS PIoT module: marking code checks and marked goods in the RU build","priority":2},{"id":"RUS-186","title":"Keep authentication data of the RU build in Yandex Cloud only, never in the AWS of the main app","statusType":"triage","project":"Sign in with Yandex ID or e-mail in the RU build, auth data kept in Russia","priority":1},{"id":"RUS-113","title":"Deploy the RU build of FortisOS to Yandex Cloud","statusType":"backlog","project":"RU infrastructure for FortisOS on Yandex Cloud","priority":2},{"id":"RUS-112","title":"Design the RU infrastructure for FortisOS on Yandex Cloud","statusType":"backlog","project":"RU infrastructure for FortisOS on Yandex Cloud","priority":2},{"id":"RUS-197","title":"Connect a PBF terminal through POS Connector and take card payments by the CRJ protocol","statusType":"triage","project":"Take card payments on PBF terminals through POS Connector (PBF)","priority":4},{"id":"RUS-158","title":"Open and close the fiscal shift together with the POS shift","statusType":"triage","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":1},{"id":"RUS-196","title":"Run terminal settlement at shift close and pass payment attributes to the fiscal receipt","statusType":"triage","project":"Take card and SBP payments on bank terminals through LP Drive","priority":3},{"id":"RUS-195","title":"Refund and reverse LP Drive payments and resolve unknown results without charging twice","statusType":"triage","project":"Take card and SBP payments on bank terminals through LP Drive","priority":2},{"id":"RUS-193","title":"Embed LP Drive in the native app and connect a bank terminal in location settings","statusType":"triage","project":"Take card and SBP payments on bank terminals through LP Drive","priority":2},{"id":"RUS-188","title":"Run renewal and upsell as the first operational process that creates deals and tasks","statusType":"triage","project":"Manager panel: CRM core, queue and channels (MVP)","priority":2},{"id":"RUS-192","title":"Issue invoices automatically and queue only exceptions for managers","statusType":"triage","project":"Billing module (second stage)","priority":4},{"id":"RUS-191","title":"Pilot a voice agent for outbound calls: train on archived calls, test with managers, then a small customer sample","statusType":"triage","project":"Voice agent and auto-dial (pilot)","priority":3},{"id":"RUS-190","title":"Connect telephony and messaging channels to the manager panel and move renewal traffic from AMA","statusType":"triage","project":"Manager panel: CRM core, queue and channels (MVP)","priority":2},{"id":"RUS-189","title":"Rank deals by score and hand them to managers through a queue with one \"get next\" action","statusType":"triage","project":"Manager panel: CRM core, queue and channels (MVP)","priority":2},{"id":"RUS-187","title":"Model companies, legal entities and contacts as the core of the manager panel","statusType":"triage","project":"Manager panel: CRM core, queue and channels (MVP)","priority":2},{"id":"RUS-148","title":"Check imported venue time zones against the region's list","statusType":"backlog","project":"Configure the RU build: Russia region profile across all product surfaces","priority":4},{"id":"RUS-178","title":"Accept marked goods by UPD and withdraw them for production purposes","statusType":"triage","project":"TS PIoT module: marking code checks and marked goods in the RU build","priority":3},{"id":"RUS-172","title":"Keep the Mercury stock journal in step with inventory and transfers between own locations","statusType":"triage","project":"Mercury module: veterinary documents (VetIS) in the RU build","priority":3},{"id":"RUS-171","title":"Record partial acceptance, returns and discrepancy reports in Mercury","statusType":"triage","project":"Mercury module: veterinary documents (VetIS) in the RU build","priority":2},{"id":"RUS-168","title":"Enforce alcohol sale rules at the POS: sale windows, seller type and age reminder","statusType":"triage","project":"EGAIS module: alcohol accounting for catering in the RU build","priority":3},{"id":"RUS-167","title":"Return alcohol to a supplier and transfer it between own locations through EGAIS","statusType":"triage","project":"EGAIS module: alcohol accounting for catering in the RU build","priority":3},{"id":"RUS-166","title":"Keep EGAIS balances equal to stock: balance query, inventory, charge-on and write-off acts","statusType":"triage","project":"EGAIS module: alcohol accounting for catering in the RU build","priority":3},{"id":"RUS-163","title":"Take cash, card and SBP QR payments with a fiscal receipt on a LIFE POS register","statusType":"triage","project":"Take payments and receipts on LIFE POS registers (VTB Kassa) from the Pay screen","priority":1},{"id":"RUS-164","title":"Refund a LIFE POS payment by the method the guest paid with","statusType":"triage","project":"Take payments and receipts on LIFE POS registers (VTB Kassa) from the Pay screen","priority":2},{"id":"RUS-154","title":"Connect a LIFE POS register as fiscal equipment in the equipment module","statusType":"triage","project":"Take payments and receipts on LIFE POS registers (VTB Kassa) from the Pay screen","priority":1},{"id":"RUS-159","title":"Never print a fiscal receipt twice: recover from registrar errors and unknown results","statusType":"triage","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":2},{"id":"RUS-156","title":"Issue correction receipts for a wrong or missing fiscal receipt","statusType":"triage","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":2},{"id":"RUS-153","title":"Show fiscal receipts on the order and reprint copies","statusType":"triage","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":3},{"id":"RUS-152","title":"Print an optional pre-check on the fiscal registrar, enabled per location","statusType":"triage","project":"Integrate ATOL fiscal registrars and printers via the native app","priority":2},{"id":"RUS-151","title":"Serve the RU build on the LifeOS domain","statusType":"triage","project":"RU infrastructure for FortisOS on Yandex Cloud","priority":1}]}</script>
+<script>
+(() => {
+const DATA = JSON.parse(document.getElementById('roadmap-data').textContent);
+const ISSUES = (DATA.issues || []).filter((i) => i.statusType !== 'duplicate' && i.statusType !== 'canceled');
+const visible = () => true;
+const FOCUS = [
+{ key: 'loc', rank: '0', title: 'Модуль РФ-локализации', note: 'Готово, изменения в проде.', manual: 'done', start: '2026-10-08', end: '2026-12-01' },
+{ key: 'domain', rank: '0', title: 'Свой домен RU-сборки', note: 'Не готов, в работе сейчас: выключаем busyos.ru и ставим новый домен.', ids: ['RUS-151'], manual: 'work', start: '2026-12-08' },
+{ key: 'fiscal', rank: '1', title: 'Фискальная часть', note: 'Приходы, коррекции, предчеки, настройки печати. Первый драйвер — АТОЛ; разработчик начал, железо получено 08.12.', project: 'Integrate ATOL fiscal registrars and printers via the native app', manual: 'work', start: '2026-12-08' },
+{ key: 'egais', rank: '2', title: 'ЕГАИС', note: 'В очереди сразу после фискальной части.', project: 'EGAIS module: alcohol accounting for catering in the RU build', after: 'fiscal' },
+{ key: 'marking', rank: '3', title: 'Маркировка', note: 'В очереди сразу после фискальной части.', project: 'TS PIoT module: marking code checks and marked goods in the RU build', after: 'fiscal' },
+{ key: 'pay', rank: '4', title: 'Платёжная часть', note: 'Закрытие заказа без терминала — готово. Терминал LIFE PAY — после фискальной части.', project: 'Take card and SBP payments on bank terminals through LP Drive', after: 'fiscal', parts: [{ label: 'Закрытие заказа без терминала', state: 'done' }, { label: 'Оплата на терминале LIFE PAY (LP Drive)', state: 'queue' }] },
+{ key: 'edo', rank: '5', title: 'ЭДО для остатков', note: 'В очереди. Задач в Linear пока нет.', after: 'fiscal' },
+];
+const FOCUS_PROJECTS = new Set(FOCUS.map((f) => f.project).filter(Boolean).concat(['Configure the RU build: Russia region profile across all product surfaces']));
+const OTHER_RU = {
+'Take payments and receipts on LIFE POS registers (VTB Kassa) from the Pay screen': 'Оплата и чеки на кассах LIFE POS (ВТБ Касса)',
+'Sign in with Yandex ID or e-mail in the RU build, auth data kept in Russia': 'Вход через Яндекс ID или e-mail, данные в РФ',
+'Mercury module: veterinary documents (VetIS) in the RU build': 'Меркурий: ветеринарные документы',
+'RU infrastructure for FortisOS on Yandex Cloud': 'Инфраструктура в Yandex Cloud',
+'Venue search and address suggestions with Yandex Maps in the RU build': 'Поиск заведения и адресов через Яндекс Карты',
+'Self-hosted product analytics for the RU build (OpenPanel)': 'Продуктовая аналитика в РФ (OpenPanel)',
+'Manager panel: CRM core, queue and channels (MVP)': 'Панель менеджера: CRM, очередь и каналы',
+'Billing module (second stage)': 'Биллинг, второй этап',
+'Voice agent and auto-dial (pilot)': 'Голосовой агент и автообзвон, пилот',
+'Take card payments on PBF terminals through POS Connector (PBF)': 'Оплата картой на терминалах PBF',
+'Integrate Sber acquiring terminals for card payments from the POS': 'Эквайринг Сбера',
+};
+const STATUS = { triage: 'Разбор', backlog: 'Бэклог', unstarted: 'К работе', started: 'В работе', completed: 'Готово' };
+const STATE_RU = { done: 'Готово', work: 'В работе', queue: 'В очереди', blocked: 'Не готово' };
+const safe = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null);
+for (const i of DATA.issues || []) if (!i.url && /^RUS-\d+$/.test(i.id)) i.url = 'https://linear.app/hq-global/issue/' + i.id;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const day = (s) => (s ? s.slice(0, 10) : null);
+const fmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
+const toDate = (s) => new Date(s + 'T00:00:00');
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const TODAY = iso(new Date());
+for (const f of FOCUS) {
+f.tasks = ISSUES.filter((i) => visible(i) && ((f.ids && f.ids.includes(i.id)) || (f.project && i.project === f.project)));
+f.total = f.tasks.length;
+f.done = f.tasks.filter((i) => i.statusType === 'completed').length;
+f.active = f.tasks.filter((i) => i.statusType === 'started').length;
+const allDone = f.total > 0 && f.done === f.total;
+f.state = allDone ? 'done' : f.manual || (f.active > 0 ? 'work' : 'queue');
+const dues = f.tasks.map((i) => i.dueDate).filter(Boolean).sort();
+if (!f.end && dues.length) f.end = dues[dues.length - 1];
+if (allDone && !f.end) f.end = f.tasks.map((i) => day(i.completedAt)).filter(Boolean).sort().pop();
+f.pct = f.state === 'done' ? 100 : f.total ? Math.round((f.done * 100) / f.total) : 0;
+}
+document.getElementById('stamp').textContent = DATA.generatedAt
+? new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' }).format(new Date(DATA.generatedAt)) + ' МСК'
+: '—';
+const kp = document.getElementById('kpis');
+const doneTracks = FOCUS.filter((f) => f.state === 'done').length;
+const focusTasks = FOCUS.flatMap((f) => f.tasks);
+const kpis = [
+['Треков в фокусе', String(FOCUS.length), `${doneTracks} готово`],
+['Сейчас в работе', FOCUS.filter((f) => f.state === 'work').map((f) => f.title).join(', ') || '—', ''],
+['Задач в фокусе', String(focusTasks.length), `${focusTasks.filter((i) => i.statusType === 'completed').length} закрыто в Linear`],
+['Закрыто за 7 дней', String(ISSUES.filter((i) => i.completedAt && (Date.now() - new Date(i.completedAt)) < 7 * 864e5).length), 'по всей команде RUS'],
+];
+for (const [label, value, note] of kpis) {
+const k = el('div', 'kpi'); k.append(el('span', null, label));
+const b = el('b', null, value); if (value.length > 12) b.style.fontSize = '16px';
+k.append(b); if (note) k.append(el('small', null, note)); kp.append(k);
+}
+const open = new Set(['fiscal']);
+function taskList(tasks) {
+const list = el('div', 'tasks');
+const order = { started: 0, unstarted: 1, triage: 2, backlog: 3, completed: 4 };
+for (const t of [...tasks].sort((a, b) => (order[a.statusType] ?? 5) - (order[b.statusType] ?? 5) || (a.priority || 5) - (b.priority || 5))) {
+const row = el('div', 'task' + (t.statusType === 'completed' ? ' done' : ''));
+const a = el('a', 'id', t.id); const u = safe(t.url); if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; }
+row.append(a, el('span', 'tt', t.title), el('span', 'st ' + t.statusType, STATUS[t.statusType] || t.statusType));
+list.append(row);
+}
+return list;
+}
+const ladder = document.getElementById('ladder');
+for (const f of FOCUS) {
+const card = el('article', 'track'); card.dataset.state = f.state; card.id = 'track-' + f.key;
+const btn = el('button', 'track-btn'); btn.type = 'button';
+const main = el('div', 't-main');
+const t = el('div', 't-title', f.title); t.append(el('span', 'pill ' + f.state, STATE_RU[f.state]));
+main.append(t, el('div', 't-note', f.note));
+if (f.total) { const bar = el('div', 't-bar'); const i = el('i'); i.style.width = f.pct + '%'; bar.append(i); main.append(bar); }
+const side = el('div', 't-side');
+if (f.total) { side.append(el('b', null, f.pct + '%'), document.createTextNode(`${f.done} из ${f.total} задач`)); }
+else if (f.state === 'done') { side.append(el('b', null, '100%'), document.createTextNode('в проде')); }
+else side.append(document.createTextNode('нет задач в Linear'));
+btn.append(el('div', 'rank', f.rank), main, side);
+const body = el('div', 't-body'); body.id = 'body-' + f.key;
+btn.setAttribute('aria-controls', body.id);
+if (f.parts) { const p = el('div', 'parts'); f.parts.forEach((x) => p.append(el('span', 'part ' + x.state, x.label))); body.append(p); }
+const dates = [];
+if (f.start) dates.push('старт ' + fmt.format(toDate(f.start)));
+if (f.end) dates.push((f.state === 'done' ? 'готово ' : 'срок ') + fmt.format(toDate(f.end)));
+if (!f.end && f.state !== 'done') dates.push(f.after ? 'стартует после фискальной части' : 'срок уточняется');
+body.append(el('p', 'empty', dates.join(' · ')));
+if (f.tasks.length) body.append(taskList(f.tasks));
+const sync = () => { const o = open.has(f.key); btn.setAttribute('aria-expanded', String(o)); body.hidden = !o; card.classList.toggle('is-open', o); };
+btn.addEventListener('click', () => { open.has(f.key) ? open.delete(f.key) : open.add(f.key); sync(); });
+card.append(btn, body); sync(); ladder.append(card);
+}
+const START = '2026-11-24', END = '2027-01-31';
+const HOLIDAYS = new Set(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08']);
+const days = []; for (let d = toDate(START); iso(d) <= END; d.setDate(d.getDate() + 1)) days.push(iso(d));
+const idx = (s) => days.indexOf(s);
+const grid = document.getElementById('grid');
+const DAYW = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--day')) || 28;
+const LABW = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--label')) || 190;
+let selected = days.includes(TODAY) ? TODAY : days[0];
+const fiscal = FOCUS.find((f) => f.key === 'fiscal');
+const tip = document.getElementById('tip');
+const showTip = (e, text) => { tip.textContent = text; tip.hidden = false; const x = Math.min(e.clientX + 12, innerWidth - 310); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
+const hideTip = () => { tip.hidden = true; };
+function span(f) {
+if (f.state === 'done') return f.start && f.end ? { from: f.start, to: f.end, kind: 'done', label: 'готово' } : null;
+if (f.start) return { from: f.start, to: f.end || iso(new Date(toDate(TODAY > f.start ? TODAY : f.start).getTime() + 10 * 864e5)), kind: f.end ? (f.state === 'blocked' ? 'blocked' : 'work') : 'open', label: f.end ? '' : 'срок уточняется' };
+if (f.after === 'fiscal') { const from = fiscal.end || (TODAY > (fiscal.start || TODAY) ? TODAY : fiscal.start); return { from, to: null, kind: 'queue', label: 'после фискальной части' }; }
+return null;
+}
+function events(f) {
+const out = [];
+for (const t of f.tasks) {
+if (t.completedAt) out.push({ d: day(t.completedAt), kind: 'closed', t });
+else if (t.startedAt) out.push({ d: day(t.startedAt), kind: 'started', t });
+if (t.dueDate && t.statusType !== 'completed') out.push({ d: t.dueDate, kind: 'due', t });
+}
+return out.filter((e) => idx(e.d) >= 0);
+}
+function drawBoard() {
+grid.replaceChildren();
+const W = DAYW();
+grid.style.gridTemplateColumns = `var(--label) repeat(${days.length}, ${W}px)`;
+grid.append(el('div', 'lab corner', 'Трек / день'));
+let lastMonth = '';
+days.forEach((d) => {
+const dt = toDate(d); const we = dt.getDay() === 0 || dt.getDay() === 6;
+const h = el('div', 'hd' + (we ? ' we' : '') + (d === TODAY ? ' today' : '') + (d === selected ? ' sel' : ''));
+h.style.position = 'relative';
+const m = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(dt);
+if (m !== lastMonth && (dt.getDate() === 1 || !lastMonth)) { h.append(el('span', 'mo', m)); lastMonth = m; }
+h.append(el('span', null, ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][dt.getDay()]), el('b', null, String(dt.getDate())));
+h.addEventListener('click', () => { selected = d; drawBoard(); drawDay(); });
+grid.append(h);
+});
+FOCUS.forEach((f) => {
+const lab = el('div', 'lab'); lab.append(el('span', 'n', f.rank), document.createTextNode(f.title)); lab.title = f.title; grid.append(lab);
+days.forEach((d) => { const dt = toDate(d); const we = dt.getDay() === 0 || dt.getDay() === 6; grid.append(el('div', 'cell' + (HOLIDAYS.has(d) ? ' hol' : we ? ' we' : '') + (d === selected ? ' sel' : ''))); });
+});
+const HEAD = 64, ROW = 44, L = LABW();
+FOCUS.forEach((f, r) => {
+const y = HEAD + r * ROW;
+const s = span(f);
+if (s) {
+const a = Math.max(0, idx(s.from) < 0 ? (s.from < START ? 0 : days.length - 1) : idx(s.from));
+const bEnd = s.to ? (idx(s.to) < 0 ? (s.to > END ? days.length - 1 : 0) : idx(s.to)) : Math.min(days.length - 1, a + 6);
+const bar = el('div', 'bar ' + s.kind, s.label || STATE_RU[f.state]);
+bar.style.left = (L + a * W + 2) + 'px'; bar.style.width = Math.max(W - 4, (bEnd - a + 1) * W - 4) + 'px'; bar.style.top = (y + 11) + 'px';
+const txt = `${f.title}: ${STATE_RU[f.state]}` + (f.start ? `, старт ${fmt.format(toDate(f.start))}` : '') + (f.end ? `, ${f.state === 'done' ? 'готово' : 'срок'} ${fmt.format(toDate(f.end))}` : f.state === 'done' ? '' : ', срок уточняется') + (f.total ? ` · закрыто ${f.done} из ${f.total}` : '');
+bar.addEventListener('mousemove', (e) => showTip(e, txt)); bar.addEventListener('mouseleave', hideTip);
+bar.addEventListener('click', () => {
+hideTip(); switchTab('focus');
+const card = document.getElementById('track-' + f.key);
+if (!open.has(f.key)) card.querySelector('.track-btn').click();
+card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+grid.append(bar);
+}
+events(f).forEach((ev) => {
+const dot = el('div', 'ev ' + ev.kind);
+dot.style.left = (L + idx(ev.d) * W + W / 2) + 'px'; dot.style.top = (y + ROW - 8) + 'px';
+const verb = ev.kind === 'closed' ? 'закрыта' : ev.kind === 'started' ? 'начата' : 'срок';
+dot.addEventListener('mousemove', (e) => showTip(e, `${ev.t.id} ${verb} ${fmt.format(toDate(ev.d))}: ${ev.t.title}`));
+dot.addEventListener('mouseleave', hideTip);
+dot.addEventListener('click', () => { selected = ev.d; drawBoard(); drawDay(); });
+grid.append(dot);
+});
+});
+const ti = idx(TODAY);
+if (ti >= 0) { const n = el('div', 'now'); n.style.left = (L + ti * W + W / 2 - 1) + 'px'; grid.append(n); }
+}
+function drawDay() {
+const box = document.getElementById('day'); box.replaceChildren();
+const dt = toDate(selected);
+box.append(el('h3', null, new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }).format(dt) + (selected === TODAY ? ' · сегодня' : '') + (HOLIDAYS.has(selected) ? ' · праздник' : '')));
+const inWork = FOCUS.filter((f) => { const s = span(f); return s && s.kind !== 'queue' && s.from <= selected && (s.to ? selected <= s.to : selected === s.from); });
+const p = el('p', 'muted', inWork.length ? 'В работе: ' + inWork.map((f) => f.title).join(', ') + '.' : 'По плану в этот день активных треков нет.');
+p.style.margin = '0'; box.append(p);
+const evs = FOCUS.flatMap((f) => events(f).filter((e) => e.d === selected).map((e) => ({ ...e, f })));
+if (evs.length) {
+const ul = el('ul');
+evs.forEach((e) => { const li = el('li'); const verb = e.kind === 'closed' ? 'закрыта' : e.kind === 'started' ? 'начата' : 'срок по задаче'; const a = el('a', null, e.t.id); const u = safe(e.t.url); if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; } li.append(a, document.createTextNode(` ${verb} — ${e.t.title} (${e.f.title})`)); ul.append(li); });
+box.append(ul);
+} else box.append(el('p', 'empty', 'В Linear за этот день событий по трекам фокуса нет.'));
+}
+function scrollToToday() {
+const b = document.getElementById('board'); const ti = idx(TODAY);
+if (ti >= 0) b.scrollLeft = Math.max(0, ti * DAYW() - b.clientWidth / 3);
+}
+function drawOthers(q) {
+const box = document.getElementById('others'); box.replaceChildren();
+const groups = new Map();
+for (const i of ISSUES) { if (FOCUS_PROJECTS.has(i.project) || !visible(i)) continue; const k = i.project || 'Без проекта'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); }
+const query = (q || '').trim().toLowerCase();
+let any = false;
+for (const [name, tasks] of groups) {
+const hit = query ? tasks.filter((t) => (t.title + ' ' + t.id).toLowerCase().includes(query) || (OTHER_RU[name] || name).toLowerCase().includes(query)) : tasks;
+if (!hit.length) continue; any = true;
+const c = el('div', 'other');
+const done = tasks.filter((t) => t.statusType === 'completed').length;
+c.append(el('h4', null, OTHER_RU[name] || name), el('p', null, `${tasks.length} задач · закрыто ${done}`));
+const d = el('details'); d.append(el('summary', null, 'Задачи')); d.append(taskList(hit)); if (query) d.open = true;
+c.append(d); box.append(c);
+}
+if (!any) box.append(el('p', 'empty', 'Ничего не найдено.'));
+}
+document.getElementById('search').addEventListener('input', (e) => drawOthers(e.target.value));
+const TABS = ['focus', 'days', 'other'];
+function switchTab(name) {
+TABS.forEach((t) => { const on = t === name; document.getElementById('tab-' + t).setAttribute('aria-selected', String(on)); document.getElementById('view-' + t).hidden = !on; });
+if (name === 'days') { drawBoard(); drawDay(); scrollToToday(); }
+if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+}
+TABS.forEach((t) => document.getElementById('tab-' + t).addEventListener('click', () => switchTab(t)));
+document.getElementById('go-today').addEventListener('click', () => { selected = days.includes(TODAY) ? TODAY : selected; drawBoard(); drawDay(); scrollToToday(); });
+addEventListener('resize', () => { if (!document.getElementById('view-days').hidden) drawBoard(); });
+drawOthers('');
+const h = location.hash.slice(1);
+switchTab(TABS.includes(h) ? h : 'focus');
+})();
+</script>
+</body>
+</html>
