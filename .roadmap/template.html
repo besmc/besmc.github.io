@@ -191,7 +191,7 @@ const ISSUES = (DATA.issues || []).filter((i) => i.statusType !== 'duplicate' &&
 const visible = () => true;
 const FOCUS = [
 { key: 'loc', rank: '0', title: 'Модуль РФ-локализации', note: 'Готово, изменения в проде.', manual: 'done', start: '2026-10-08', end: '2026-12-01' },
-{ key: 'domain', rank: '0', title: 'Свой домен RU-сборки', note: 'Не готов, в работе сейчас: выключаем busyos.ru и ставим новый домен.', ids: ['RUS-151'], manual: 'work', start: '2026-12-08' },
+{ key: 'domain', rank: '0', title: 'Свой домен RU-сборки (tenvi)', note: 'Заблокировано и отложено: работу остановили как нерентабельную. RU-сборка пока остаётся на busyos.ru.', ids: ['RUS-151'], manual: 'blocked', start: '2026-12-08', pausedAt: '2026-12-16' },
 { key: 'fiscal', rank: '1', title: 'Фискальная часть', note: 'Приходы, коррекции, предчеки, настройки печати. Фискальное ядро АТОЛ подключено в тесте, в бой ещё не прокатано.', risk: 'Риск по срокам: сейчас над фискальной частью работает один человек (Денис), и только в свободное время. С 11.12 переводим второго разработчика из контура LP.', project: 'Integrate ATOL fiscal registrars and printers via the native app', manual: 'work', start: '2026-12-08', parts: [{ label: 'Фискальное ядро АТОЛ подключено в тесте', state: 'done' }, { label: 'Прокатка в бой', state: 'queue' }] },
 { key: 'egais', rank: '2', title: 'ЕГАИС', note: 'В очереди сразу после фискальной части.', project: 'EGAIS module: alcohol accounting for catering in the RU build', after: 'fiscal' },
 { key: 'marking', rank: '3', title: 'Маркировка', note: 'В очереди сразу после фискальной части.', project: 'TS PIoT module: marking code checks and marked goods in the RU build', after: 'fiscal' },
@@ -213,7 +213,7 @@ const OTHER_RU = {
 'Integrate Sber acquiring terminals for card payments from the POS': 'Эквайринг Сбера',
 };
 const STATUS = { triage: 'Разбор', backlog: 'Бэклог', unstarted: 'К работе', started: 'В работе', completed: 'Готово' };
-const STATE_RU = { done: 'Готово', work: 'В работе', queue: 'В очереди', blocked: 'Не готово' };
+const STATE_RU = { done: 'Готово', work: 'В работе', queue: 'В очереди', blocked: 'Заблокировано' };
 const safe = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null);
 for (const i of DATA.issues || []) if (!i.url && /^RUS-\d+$/.test(i.id)) i.url = 'https://linear.app/hq-global/issue/' + i.id;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -283,7 +283,8 @@ if (f.parts) { const p = el('div', 'parts'); f.parts.forEach((x) => p.append(el(
 const dates = [];
 if (f.start) dates.push('старт ' + fmt.format(toDate(f.start)));
 if (f.end) dates.push((f.state === 'done' ? 'готово ' : 'срок ') + fmt.format(toDate(f.end)));
-if (!f.end && f.state !== 'done') dates.push(f.after ? 'стартует после фискальной части' : 'срок уточняется');
+if (f.state === 'blocked') dates.push('отложено' + (f.pausedAt ? ' ' + fmt.format(toDate(f.pausedAt)) : ''));
+else if (!f.end && f.state !== 'done') dates.push(f.after ? 'стартует после фискальной части' : 'срок уточняется');
 body.append(el('p', 'empty', dates.join(' · ')));
 if (f.tasks.length) body.append(taskList(f.tasks));
 const sync = () => { const o = open.has(f.key); btn.setAttribute('aria-expanded', String(o)); body.hidden = !o; card.classList.toggle('is-open', o); };
@@ -304,6 +305,7 @@ const showTip = (e, text) => { tip.textContent = text; tip.hidden = false; const
 const hideTip = () => { tip.hidden = true; };
 function span(f) {
 if (f.state === 'done') return f.start && f.end ? { from: f.start, to: f.end, kind: 'done', label: 'готово' } : null;
+if (f.state === 'blocked') return f.start ? { from: f.start, to: f.pausedAt || f.end || TODAY, kind: 'blocked', label: 'отложено' } : null;
 if (f.start) return { from: f.start, to: f.end || iso(new Date(toDate(TODAY > f.start ? TODAY : f.start).getTime() + 10 * 864e5)), kind: f.end ? (f.state === 'blocked' ? 'blocked' : 'work') : 'open', label: f.end ? '' : 'срок уточняется' };
 if (f.after === 'fiscal') { const from = fiscal.end || (TODAY > (fiscal.start || TODAY) ? TODAY : fiscal.start); return { from, to: null, kind: 'queue', label: 'после фискальной части' }; }
 return null;
@@ -346,7 +348,7 @@ const a = Math.max(0, idx(s.from) < 0 ? (s.from < START ? 0 : days.length - 1) :
 const bEnd = s.to ? (idx(s.to) < 0 ? (s.to > END ? days.length - 1 : 0) : idx(s.to)) : Math.min(days.length - 1, a + 6);
 const bar = el('div', 'bar ' + s.kind, s.label || STATE_RU[f.state]);
 bar.style.left = (L + a * W + 2) + 'px'; bar.style.width = Math.max(W - 4, (bEnd - a + 1) * W - 4) + 'px'; bar.style.top = (y + 11) + 'px';
-const txt = `${f.title}: ${STATE_RU[f.state]}` + (f.start ? `, старт ${fmt.format(toDate(f.start))}` : '') + (f.end ? `, ${f.state === 'done' ? 'готово' : 'срок'} ${fmt.format(toDate(f.end))}` : f.state === 'done' ? '' : ', срок уточняется') + (f.total ? ` · закрыто ${f.done} из ${f.total}` : '');
+const txt = `${f.title}: ${STATE_RU[f.state]}` + (f.start ? `, старт ${fmt.format(toDate(f.start))}` : '') + (f.end ? `, ${f.state === 'done' ? 'готово' : 'срок'} ${fmt.format(toDate(f.end))}` : f.state === 'done' ? '' : f.state === 'blocked' ? ', отложено' : ', срок уточняется') + (f.total ? ` · закрыто ${f.done} из ${f.total}` : '');
 bar.addEventListener('mousemove', (e) => showTip(e, txt)); bar.addEventListener('mouseleave', hideTip);
 bar.addEventListener('click', () => {
 hideTip(); switchTab('focus');
