@@ -58,6 +58,7 @@ h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.1; font-weight
 .t-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .t-title { font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .t-note { color: var(--muted); font-size: 13.5px; }
+.t-risk { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--fg); border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); padding: 6px 10px; border-radius: 0 6px 6px 0; }
 .t-bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; max-width: 420px; margin-top: 4px; }
 .t-bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; transition: width .5s ease; }
 .t-side { text-align: right; font: 12px/1.4 var(--mono); color: var(--muted); white-space: nowrap; }
@@ -191,7 +192,7 @@ const visible = () => true;
 const FOCUS = [
 { key: 'loc', rank: '0', title: 'Модуль РФ-локализации', note: 'Готово, изменения в проде.', manual: 'done', start: '2026-10-08', end: '2026-12-01' },
 { key: 'domain', rank: '0', title: 'Свой домен RU-сборки', note: 'Не готов, в работе сейчас: выключаем busyos.ru и ставим новый домен.', ids: ['RUS-151'], manual: 'work', start: '2026-12-08' },
-{ key: 'fiscal', rank: '1', title: 'Фискальная часть', note: 'Приходы, коррекции, предчеки, настройки печати. Первый драйвер — АТОЛ; разработчик начал, железо получено 08.12.', project: 'Integrate ATOL fiscal registrars and printers via the native app', manual: 'work', start: '2026-12-08' },
+{ key: 'fiscal', rank: '1', title: 'Фискальная часть', note: 'Приходы, коррекции, предчеки, настройки печати. Фискальное ядро АТОЛ подключено в тесте, в бой ещё не прокатано.', risk: 'Риск по срокам: сейчас над фискальной частью работает один человек (Денис), и только в свободное время. С 11.12 переводим второго разработчика из контура LP.', project: 'Integrate ATOL fiscal registrars and printers via the native app', manual: 'work', start: '2026-12-08', parts: [{ label: 'Фискальное ядро АТОЛ подключено в тесте', state: 'done' }, { label: 'Прокатка в бой', state: 'queue' }] },
 { key: 'egais', rank: '2', title: 'ЕГАИС', note: 'В очереди сразу после фискальной части.', project: 'EGAIS module: alcohol accounting for catering in the RU build', after: 'fiscal' },
 { key: 'marking', rank: '3', title: 'Маркировка', note: 'В очереди сразу после фискальной части.', project: 'TS PIoT module: marking code checks and marked goods in the RU build', after: 'fiscal' },
 { key: 'pay', rank: '4', title: 'Платёжная часть', note: 'Закрытие заказа без терминала — готово. Терминал LIFE PAY — после фискальной части.', project: 'Take card and SBP payments on bank terminals through LP Drive', after: 'fiscal', parts: [{ label: 'Закрытие заказа без терминала', state: 'done' }, { label: 'Оплата на терминале LIFE PAY (LP Drive)', state: 'queue' }] },
@@ -269,6 +270,7 @@ const btn = el('button', 'track-btn'); btn.type = 'button';
 const main = el('div', 't-main');
 const t = el('div', 't-title', f.title); t.append(el('span', 'pill ' + f.state, STATE_RU[f.state]));
 main.append(t, el('div', 't-note', f.note));
+if (f.risk) main.append(el('div', 't-risk', f.risk));
 if (f.total) { const bar = el('div', 't-bar'); const i = el('i'); i.style.width = f.pct + '%'; bar.append(i); main.append(bar); }
 const side = el('div', 't-side');
 if (f.total) { side.append(el('b', null, f.pct + '%'), document.createTextNode(`${f.done} из ${f.total} задач`)); }
